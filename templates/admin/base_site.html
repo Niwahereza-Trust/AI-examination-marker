@@ -1,138 +1,273 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Exam Marker{% endblock %}</title>
-  <style>
-    :root {
-      --red: #e01e37;
-      --red-dark: #b3122a;
-      --bg: #0b0b0b;
-      --card: #171717;
-      --card-border: #2a2a2a;
-      --text: #f1f1f1;
-      --muted: #9a9a9a;
-      --green: #2ecc71;
-    }
-    * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
-    a { color: var(--red); }
+{% extends "admin/base.html" %}
 
-    .layout { display: flex; min-height: 100vh; }
-    .sidebar { width: 230px; flex-shrink: 0; background: #000; border-right: 3px solid var(--red);
-               position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 20px 0; }
-    .brand { padding: 0 24px 24px; font-size: 22px; font-weight: bold; color: white; text-decoration: none; display: block; }
-    .brand span { color: var(--red); }
-    .nav a { display: block; padding: 12px 24px; color: #ddd; text-decoration: none; border-left: 4px solid transparent; }
-    .nav a:hover { background: #1a1a1a; }
-    .nav a.active { border-left-color: var(--red); background: #1c0a0d; color: white; font-weight: bold; }
-    .nav .label { padding: 18px 24px 6px; font-size: 12px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
-    .sidebar-foot { margin-top: auto; padding: 0 24px 8px; }
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Exam Marker Admin{% endblock %}
 
-    .content { flex: 1; padding: 28px; min-width: 0; }
-    .content-inner { max-width: 900px; margin: 0 auto; }
+{% block branding %}
+<div class="brand-row">
+  <h1 id="site-name"><a href="{% url 'admin:index' %}">Exam <span>Marker</span> Admin</a></h1>
+  <a class="back-link" href="/">&larr; Back to app</a>
+</div>
+{% endblock %}
 
-    h1, h2, h3 { color: var(--text); border-left: 5px solid var(--red); padding-left: 10px; margin-top: 0; }
-    .card { background: var(--card); border: 1px solid var(--card-border); border-top: 3px solid var(--red);
-            border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+{% block nav-global %}{% endblock %}
 
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .stat { background: var(--card); border: 1px solid var(--card-border); border-left: 4px solid var(--red); border-radius: 8px; padding: 16px; }
-    .stat .num { font-size: 34px; font-weight: bold; color: var(--red); }
+{% block extrastyle %}{{ block.super }}
+<style>
+  /* ===== DARK (default, also used for "auto") ===== */
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: #8f0f22;
+    --secondary: #000000;
+    --accent: #e01e37;
+    --primary-fg: #ffffff;
+    --body-fg: #f1f1f1;
+    --body-bg: #0b0b0b;
+    --body-quiet-color: #9a9a9a;
+    --body-loud-color: #ffffff;
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --header-bg: #000000;
+    --header-link-color: #ffffff;
+    --breadcrumbs-fg: #cccccc;
+    --breadcrumbs-link-fg: #ffffff;
+    --breadcrumbs-bg: #1a0a0d;
+    --link-fg: #ffffff;
+    --link-hover-color: #ffffff;
+    --link-selected-fg: #ffffff;
+    --hairline-color: #2a2a2a;
+    --border-color: #333333;
+    --error-fg: #ff6b7d;
+    --message-success-bg: #10261a;
+    --message-warning-bg: #3a2a08;
+    --message-error-bg: #3a0d14;
+    --darkened-bg: #141414;
+    --selected-bg: #1c0a0d;
+    --selected-row: #2a1015;
+    --button-fg: #ffffff;
+    --button-bg: #e01e37;
+    --button-hover-bg: #b3122a;
+    --default-button-bg: #e01e37;
+    --default-button-hover-bg: #b3122a;
+    --close-button-bg: #555555;
+    --close-button-hover-bg: #777777;
+    --delete-button-bg: #444444;
+    --delete-button-hover-bg: #666666;
+    --object-tools-fg: #ffffff;
+    --object-tools-bg: #444444;
+    --object-tools-hover-bg: #e01e37;
 
-    /* ===== Buttons ===== */
-    .btn { display: inline-block; background: var(--red); color: white; padding: 10px 18px; border: 0; border-radius: 6px;
-           text-decoration: none; cursor: pointer; font-size: 15px; font-weight: bold; }
-    .btn:hover { background: var(--red-dark); }
-    .btn:disabled { background: #555; cursor: wait; }
-    .btn-outline { background: transparent; border: 2px solid var(--red); color: var(--text); }
-    .btn-outline:hover { background: var(--red); }
-    .btn-danger { background: transparent; border: 2px solid #555; color: #ff6b7d; }
-    .btn-danger:hover { background: var(--red); border-color: var(--red); color: white; }
-    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    --ex-card: #171717;
+    --ex-card-border: #2a2a2a;
+    --ex-input-bg: #0b0b0b;
+    --ex-input-fg: #f1f1f1;
+    --ex-input-border: #444444;
+    --ex-btn-fg: #ffffff;
+    --ex-sidebar-bg: #000000;
+  }
 
-    /* Any plain link inside a table cell, and the sidebar "Admin panel" link, look like buttons too */
-    td a:not(.btn), .sidebar-foot a {
-      display: inline-block; background: transparent; color: white;
-      border: 2px solid var(--red); border-radius: 6px;
-      padding: 6px 12px; font-size: 13px; font-weight: bold; text-decoration: none; cursor: pointer;
-    }
-    td a:not(.btn):hover, .sidebar-foot a:hover { background: var(--red); color: white; }
-    .sidebar-foot a { display: block; text-align: center; padding: 10px 12px; }
+  /* ===== LIGHT ===== */
+  html[data-theme="light"] {
+    color-scheme: light;
+    --primary: #8f0f22;
+    --secondary: #000000;
+    --accent: #e01e37;
+    --primary-fg: #ffffff;
+    --body-fg: #1a1a1a;
+    --body-bg: #ffffff;
+    --body-quiet-color: #666666;
+    --body-loud-color: #000000;
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --header-bg: #000000;
+    --header-link-color: #ffffff;
+    --breadcrumbs-fg: #cccccc;
+    --breadcrumbs-link-fg: #ffffff;
+    --breadcrumbs-bg: #222222;
+    --link-fg: #b3122a;
+    --link-hover-color: #e01e37;
+    --link-selected-fg: #b3122a;
+    --hairline-color: #e3e3e3;
+    --border-color: #d0d0d0;
+    --error-fg: #b3122a;
+    --message-success-bg: #e6f6ec;
+    --message-warning-bg: #fff4d6;
+    --message-error-bg: #fde8eb;
+    --darkened-bg: #f6f6f6;
+    --selected-bg: #fdecee;
+    --selected-row: #fff0f2;
+    --button-fg: #ffffff;
+    --button-bg: #e01e37;
+    --button-hover-bg: #b3122a;
+    --default-button-bg: #e01e37;
+    --default-button-hover-bg: #b3122a;
+    --close-button-bg: #777777;
+    --close-button-hover-bg: #555555;
+    --delete-button-bg: #b3122a;
+    --delete-button-hover-bg: #8f0f22;
+    --object-tools-fg: #ffffff;
+    --object-tools-bg: #444444;
+    --object-tools-hover-bg: #e01e37;
 
-    form.inline { display: inline; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    --ex-card: #ffffff;
+    --ex-card-border: #e2e2e2;
+    --ex-input-bg: #ffffff;
+    --ex-input-fg: #1a1a1a;
+    --ex-input-border: #bbbbbb;
+    --ex-btn-fg: #b3122a;
+    --ex-sidebar-bg: #f6f6f6;
+  }
 
-    table { width: 100%; border-collapse: collapse; }
-    th { background: #000; color: white; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+  /* Header: brand and button on the left, user buttons on the right */
+  #header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 32px;
+    padding: 20px 36px;
+    text-align: left;
+    border-bottom: 4px solid #e01e37;
+  }
+  #branding { margin: 0; }
+  .brand-row { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; }
+  #site-name { margin: 0; font-size: 24px; }
+  #site-name a { color: #ffffff; font-weight: bold; text-decoration: none; }
+  #site-name a span { color: #e01e37; }
 
-    .tick { color: var(--green); font-weight: bold; font-size: 20px; }
-    .cross { color: var(--red); font-weight: bold; font-size: 20px; }
-    .score { font-size: 40px; font-weight: bold; color: var(--red); }
-    .error { color: #ff6b7d; font-weight: bold; }
-    .msg { background: #10261a; border: 1px solid var(--green); padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
-    .warn { background: #2a1d05; border: 1px solid #e0a31e; padding: 14px; border-radius: 6px; margin-top: 14px; }
-    .badge { display: inline-block; background: #1c0a0d; border: 1px solid var(--red); color: white;
-             border-radius: 20px; padding: 3px 12px; font-size: 14px; font-weight: bold; }
-    img.paper { max-width: 100%; border: 2px solid var(--red); border-radius: 6px; }
-    .muted { color: var(--muted); font-size: 14px; }
+  /* ===== Every link becomes a button (shape) ===== */
+  .back-link,
+  #user-tools a,
+  #user-tools button:not(.theme-toggle),
+  #nav-sidebar .module th a,
+  #content-main .module th a,
+  #result_list tbody th a,
+  #result_list tbody td a,
+  .breadcrumbs a,
+  #changelist-filter li a,
+  #changelist-filter .hidelink,
+  #recent-actions-module li a {
+    display: inline-block;
+    background: transparent;
+    border: 2px solid #e01e37;
+    border-radius: 6px;
+    padding: 6px 14px;
+    margin: 2px 0;
+    font-size: 13px;
+    font-weight: bold;
+    font-family: inherit;
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.3;
+    cursor: pointer;
+  }
 
-    input[type="text"], textarea, select { width: 100%; max-width: 560px; padding: 10px; background: #0b0b0b; color: var(--text);
-                                   border: 1px solid #444; border-radius: 6px; font-size: 15px; font-family: inherit; }
-    input[type="text"]:focus, textarea:focus, select:focus { outline: 2px solid var(--red); border-color: var(--red); }
+  /* Button text: always white on the black header and breadcrumb bar */
+  .back-link, #user-tools a, .breadcrumbs a { color: #ffffff; }
+  /* Everywhere else it follows the theme (white in dark, red in light) */
+  #nav-sidebar .module th a,
+  #content-main .module th a,
+  #result_list tbody th a,
+  #result_list tbody td a,
+  #changelist-filter li a,
+  #changelist-filter .hidelink,
+  #recent-actions-module li a { color: var(--ex-btn-fg); }
 
-    @media (max-width: 800px) {
-      .layout { flex-direction: column; }
-      .sidebar { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--red); padding: 12px 0; }
-      .brand { padding-bottom: 8px; }
-      .nav { display: flex; flex-wrap: wrap; }
-      .nav .label, .sidebar-foot { display: none; }
-      .nav a { padding: 10px 14px; border-left: 0; border-bottom: 3px solid transparent; }
-      .nav a.active { border-bottom-color: var(--red); }
-      .content { padding: 16px; }
-    }
+  .back-link:hover,
+  #user-tools a:hover,
+  #nav-sidebar .module th a:hover,
+  #content-main .module th a:hover,
+  #result_list tbody th a:hover,
+  #result_list tbody td a:hover,
+  .breadcrumbs a:hover,
+  #changelist-filter li a:hover,
+  #changelist-filter .hidelink:hover,
+  #recent-actions-module li a:hover {
+    background: #e01e37;
+    color: #ffffff;
+  }
 
-    @media print {
-      body { background: white; color: black; }
-      .sidebar, .no-print { display: none !important; }
-      .layout { display: block; }
-      .content { padding: 0; }
-      .content-inner { max-width: none; }
-      .card { background: white; border: 1px solid #bbb; border-top: 3px solid #000; break-inside: avoid; }
-      h1, h2, h3 { color: black; }
-      th { background: #eee; color: black; }
-      th, td { border-bottom: 1px solid #ccc; }
-      .muted { color: #444; }
-      .score { color: #b3122a; }
-      .tick { color: #0a7a2a; }
-      .cross { color: #b3122a; }
-      .badge { background: white; color: black; border-color: #888; }
-      img.paper { border: 1px solid #999; }
-    }
-  </style>
-</head>
-<body>
-  <div class="layout">
-    <aside class="sidebar">
-      <a class="brand" href="{% url 'home' %}">Exam <span>Marker</span></a>
-      <nav class="nav">
-        <div class="label">Menu</div>
-        <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Dashboard</a>
-        <a href="{% url 'upload' %}" class="{% if request.resolver_match.url_name == 'upload' %}active{% endif %}">Upload paper</a>
-        <a href="{% url 'results' %}" class="{% if request.resolver_match.url_name == 'results' or request.resolver_match.url_name == 'result' %}active{% endif %}">Results</a>
-        <a href="{% url 'exams' %}" class="{% if request.resolver_match.url_name == 'exams' or request.resolver_match.url_name == 'exam_create' or request.resolver_match.url_name == 'exam_edit' %}active{% endif %}">Marking guides</a>
-      </nav>
-      <div class="sidebar-foot"><a href="/admin/">Admin panel</a></div>
-    </aside>
+  /* Solid red: log out, and the "+ Add" / "Change" links */
+  #user-tools button:not(.theme-toggle),
+  a.addlink, a.changelink, a.viewlink {
+    display: inline-block;
+    color: #ffffff !important;
+    background: #e01e37 !important;
+    background-image: none !important;
+    border: 2px solid #e01e37;
+    border-radius: 6px;
+    padding: 5px 12px !important;
+    margin: 2px 0;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+  #user-tools button:not(.theme-toggle):hover,
+  a.addlink:hover, a.changelink:hover, a.viewlink:hover {
+    background: #b3122a !important;
+    border-color: #b3122a;
+  }
 
-    <div class="content">
-      <div class="content-inner">
-        {% if messages %}{% for message in messages %}<div class="msg">{{ message }}</div>{% endfor %}{% endif %}
-        {% block content %}{% endblock %}
-      </div>
-    </div>
-  </div>
-</body>
-</html>
+  /* Current page and selected filter are filled in */
+  #nav-sidebar tr.current-model th a,
+  #changelist-filter li.selected a {
+    background: #e01e37;
+    border-color: #e01e37;
+    color: #ffffff;
+  }
+
+  /* Filter links sit side by side */
+  #changelist-filter ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 10px; margin: 0; list-style: none; }
+  #changelist-filter li { margin: 0; padding: 0; border: 0; }
+  #changelist-filter h3 { margin-top: 14px; }
+
+  .breadcrumbs a { padding: 3px 10px; font-size: 12px; }
+
+  /* Hide the "/" separators in the header; keep the welcome name readable */
+  #user-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+    text-align: right;
+  }
+  #user-tools strong { font-size: 14px; margin-right: 6px; color: #ffffff; }
+  #user-tools form, #logout-form { display: inline; margin: 0; padding: 0; border: 0; }
+  #user-tools a { font-size: 13px; }
+
+  @media (max-width: 767px) {
+    #header { flex-direction: row; padding: 16px 20px; text-align: left; }
+    #user-tools { justify-content: flex-start; text-align: left; }
+  }
+
+  /* More breathing room in the page */
+  .breadcrumbs { padding: 12px 36px; }
+  #content { padding: 28px 36px; }
+  #content h1 { border-left: 5px solid #e01e37; padding-left: 12px; margin-bottom: 24px; }
+  .dashboard #content { width: auto; }
+  #content-main .module, #recent-actions-module { margin-bottom: 28px; }
+
+  .module { border: 1px solid var(--ex-card-border); border-radius: 8px; overflow: hidden; background: var(--ex-card); }
+  .module caption, .module h2, .inline-group h2 { background: #8f0f22; color: #ffffff; padding: 12px 16px; letter-spacing: .5px; }
+  .module td, .module th { padding: 10px 16px; }
+  #recent-actions-module { border-top: 3px solid #e01e37; }
+  #recent-actions-module h2, #recent-actions-module h3 { padding: 12px 16px; }
+  #recent-actions-module ul { padding: 0 16px 12px; }
+
+  #nav-sidebar { background: var(--ex-sidebar-bg); border-right: 3px solid #e01e37; }
+
+  .button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 6px; padding: 10px 16px; }
+  input[type=text], input[type=password], input[type=number], textarea, select {
+    background: var(--ex-input-bg); color: var(--ex-input-fg);
+    border: 1px solid var(--ex-input-border); border-radius: 6px; padding: 8px 10px;
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid #e01e37; border-color: #e01e37; }
+</style>
+{% endblock %}
