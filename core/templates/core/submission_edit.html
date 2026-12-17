@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Edit result</h1>
+
+<div class="card">
+  <p class="muted">Score: {{ submission.score|floatformat:"-1" }} / {{ submission.total|floatformat:"-1" }}. You can correct the student name and the subject.</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <p>
+      <label for="id_student_name"><strong>{{ form.student_name.label }}</strong></label><br>
+      {{ form.student_name }}
+      {% if form.student_name.errors %}<br><span class="error">{{ form.student_name.errors }}</span>{% endif %}
+    </p>
+    <p>
+      <label for="id_subject"><strong>{{ form.subject.label }}</strong></label><br>
+      {{ form.subject }}
+      {% if form.subject.errors %}<br><span class="error">{{ form.subject.errors }}</span>{% endif %}
+    </p>
+    <div class="actions">
+      <button class="btn" type="submit">Save changes</button>
+      <a class="btn btn-outline" href="{% if next_url %}{{ next_url }}{% else %}{% url 'results' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

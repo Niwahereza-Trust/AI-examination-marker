@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Marking guides</h1>
+
+<div class="card">
+  <p class="muted">Optional. A marking guide holds the correct answers for a paper. When you upload, you can pick one so the AI marks against it. Without one, the AI works out the answers itself.</p>
+  {% if exams %}
+  <table>
+    <tr><th>Guide</th><th>Papers marked</th><th></th></tr>
+    {% for exam in exams %}
+    <tr>
+      <td>{{ exam.title }}</td>
+      <td>{{ exam.paper_count }}</td>
+      <td>
+        <div class="actions">
+          <a class="btn btn-sm" href="{% url 'upload' %}?guide={{ exam.id }}">Use to mark</a>
+          <a class="btn btn-sm btn-outline" href="{% url 'exam_edit' exam.id %}">Edit</a>
+          <form class="inline" method="post" action="{% url 'exam_delete' exam.id %}"
+                onsubmit="return confirm('Delete this marking guide? Papers already marked are kept.');">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No marking guides yet. You don't need one to mark a paper.</p>
+  {% endif %}
+  <p><a class="btn" href="{% url 'exam_create' %}">New marking guide</a></p>
+</div>
+{% endblock %}

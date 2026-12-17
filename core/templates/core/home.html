@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="stats">
+  <div class="stat"><div class="num">{{ submission_count }}</div><div class="muted">Papers marked</div></div>
+  <div class="stat"><div class="num">{% if average is not None %}{{ average }}%{% else %}-{% endif %}</div><div class="muted">Average score</div></div>
+  <div class="stat"><div class="num">{{ guide_count }}</div><div class="muted">Marking guides</div></div>
+</div>
+
+<div class="card">
+  <h3>Quick actions</h3>
+  <div class="actions">
+    <a class="btn" href="{% url 'upload' %}">Upload a paper</a>
+    <a class="btn btn-outline" href="{% url 'results' %}">View results</a>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Recent results</h3>
+  {% if recent %}
+  <table>
+    <tr><th>Student</th><th>Subject</th><th>Score</th><th>Actions</th></tr>
+    {% for s in recent %}
+    <tr>
+      <td>{{ s.student_name|default:"Student" }}</td>
+      <td>{{ s.subject|default:"Unknown" }}</td>
+      <td>{{ s.score|floatformat:"-1" }}/{{ s.total|floatformat:"-1" }}</td>
+      <td>
+        <div class="actions">
+          <a class="btn btn-sm" href="{% url 'result' s.pk %}">View</a>
+          <a class="btn btn-sm btn-outline" href="{% url 'submission_edit' s.pk %}?next={{ request.path }}">Edit</a>
+          <form class="inline" method="post" action="{% url 'submission_delete' s.pk %}"
+                onsubmit="return confirm('Delete this result?');">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No papers marked yet. Upload an answered paper and the AI will detect the subject and mark it.</p>
+  {% endif %}
+</div>
+{% endblock %}

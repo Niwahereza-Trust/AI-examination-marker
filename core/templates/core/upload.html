@@ -1,0 +1,107 @@
+{% extends "core/base.html" %}
+{% block content %}
+<style>
+  .dropzone {
+    display: block;
+    border: 2px dashed #555;
+    border-radius: 10px;
+    padding: 32px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: #0f0f0f;
+    transition: border-color .2s, background .2s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--red); background: #1c0a0d; }
+  .dropzone strong { color: var(--red); }
+  .dropzone input { display: none; }
+  #preview { display: none; max-width: 100%; max-height: 360px; margin: 16px auto 0; border: 2px solid var(--red); border-radius: 6px; }
+  #filename { margin-top: 10px; }
+  .field { margin-bottom: 18px; }
+  .field label.title { display: block; margin-bottom: 6px; font-weight: bold; }
+</style>
+
+<h1>Upload an answered paper</h1>
+
+<div class="card">
+  <p class="muted">Upload any paper. The AI detects the subject (Mathematics, Science, Biology and so on), marks it, and shows the score.</p>
+
+  <form method="post" enctype="multipart/form-data" id="upload-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors }}</p>{% endif %}
+
+    <div class="field">
+      <label class="title" for="id_student_name">Student name (optional)</label>
+      {{ form.student_name }}
+    </div>
+
+    <div class="field">
+      <label class="title" for="id_paper">Answered exam (photo or scan)</label>
+      <label class="dropzone" id="dropzone" for="id_paper">
+        <div><strong>Click to choose a photo</strong> or drag and drop it here</div>
+        <div class="muted">JPG, PNG or WEBP</div>
+        {{ form.paper }}
+      </label>
+      <div id="filename" class="muted"></div>
+      <img id="preview" alt="Preview of the uploaded paper">
+      {% if form.paper.errors %}<p class="error">{{ form.paper.errors }}</p>{% endif %}
+    </div>
+
+    <div class="field">
+      <label class="title" for="id_guide">{{ form.guide.label }}</label>
+      {{ form.guide }}
+    </div>
+
+    <button class="btn" type="submit" id="submit-btn">Mark paper</button>
+    <p class="muted" id="wait-note" style="display:none;">The AI is reading and marking the paper. This can take up to a minute, please don't close the page.</p>
+  </form>
+</div>
+
+<script>
+  var input = document.getElementById('id_paper');
+  var dropzone = document.getElementById('dropzone');
+  var preview = document.getElementById('preview');
+  var filename = document.getElementById('filename');
+  var form = document.getElementById('upload-form');
+  var button = document.getElementById('submit-btn');
+  var waitNote = document.getElementById('wait-note');
+
+  input.setAttribute('accept', 'image/*');
+
+  function showPreview() {
+    var file = input.files[0];
+    if (!file) { return; }
+    filename.textContent = file.name;
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+  }
+
+  input.addEventListener('change', showPreview);
+
+  ['dragenter', 'dragover'].forEach(function (name) {
+    dropzone.addEventListener(name, function (event) {
+      event.preventDefault();
+      dropzone.classList.add('drag');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(function (name) {
+    dropzone.addEventListener(name, function (event) {
+      event.preventDefault();
+      dropzone.classList.remove('drag');
+    });
+  });
+
+  dropzone.addEventListener('drop', function (event) {
+    if (event.dataTransfer.files.length) {
+      input.files = event.dataTransfer.files;
+      showPreview();
+    }
+  });
+
+  form.addEventListener('submit', function () {
+    button.disabled = true;
+    button.textContent = 'Marking...';
+    waitNote.style.display = 'block';
+  });
+</script>
+{% endblock %}
