@@ -1,3 +1,4 @@
+{% load updates_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,6 +41,10 @@
 
     .content { flex: 1; padding: 28px; min-width: 0; }
     .content-inner { max-width: 900px; margin: 0 auto; }
+
+    .update-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+                     background: #2a0d12; border: 1px solid var(--red); border-left: 5px solid var(--red);
+                     border-radius: 6px; padding: 12px 16px; margin-bottom: 18px; }
 
     h1, h2, h3 { color: var(--text); border-left: 5px solid var(--red); padding-left: 10px; margin-top: 0; }
     .card { background: var(--card); border: 1px solid var(--card-border); border-top: 3px solid var(--red);
@@ -146,6 +151,14 @@
 
     <div class="content">
       <div class="content-inner">
+        {% update_info as update %}
+        {% if update %}
+        <div class="update-banner no-print">
+          <span>🔔 <strong>A new update is available.</strong> Please update your Exam Marker
+            (you have {{ update.current }}, the newest is {{ update.version }}).</span>
+          <a class="btn btn-sm" href="{{ update.url }}" target="_blank" rel="noopener">Download update</a>
+        </div>
+        {% endif %}
         {% if messages %}{% for message in messages %}<div class="msg">{{ message }}</div>{% endfor %}{% endif %}
         {% block content %}{% endblock %}
       </div>

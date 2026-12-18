@@ -10,16 +10,20 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# "Local mode" is set only by the installed desktop app (launcher.py).
+LOCAL_MODE = os.environ.get('EXAM_MARKER_LOCAL') == '1'
+
+# Where the database and uploaded files live. The desktop app uses a per-user folder.
+DATA_DIR = Path(os.environ.get('EXAM_MARKER_DATA', BASE_DIR))
+
 
 # --- Core settings (values come from environment variables when hosted) ---
 
-# Local development key. On a real host, set the SECRET_KEY environment variable.
 SECRET_KEY = os.environ.get(
     'SECRET_KEY',
     'django-insecure-o(wnbvaoz3e%!+ewkxa5(7kw0mq-x*0()%*n2nop5r@xt9=p3%',
 )
 
-# True on your computer. On a real host, set DEBUG=False.
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = [h for h in os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h]
@@ -51,6 +55,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    *(['core.middleware.LocalAutoLoginMiddleware'] if LOCAL_MODE else []),
     'django.contrib.auth.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -81,7 +86,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATA_DIR / 'db.sqlite3',
     }
 }
 
@@ -100,7 +105,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
-LOGOUT_REDIRECT_URL = 'login'
+# On the desktop app, logging out just returns to the home page (it signs in again automatically).
+LOGOUT_REDIRECT_URL = 'home' if LOCAL_MODE else 'login'
 
 
 # --- Internationalization ---
@@ -117,7 +123,7 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = DATA_DIR / 'media'
 
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
@@ -134,11 +140,11 @@ MAILERS = {
 }
 
 
-# --- Security when hosted behind HTTPS ---
+# --- Security when hosted behind HTTPS (the desktop app runs on plain http://127.0.0.1) ---
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-CSRF_COOKIE_SECURE = not DEBUG
-SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG and not LOCAL_MODE
+SESSION_COOKIE_SECURE = not DEBUG and not LOCAL_MODE
 
 
 # --- Exam marking AI ("demo" or "claude") ---
