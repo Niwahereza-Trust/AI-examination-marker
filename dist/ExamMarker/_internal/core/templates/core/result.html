@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="card">
+  <h2>{{ submission.subject|default:"Subject not detected" }}: {{ submission.student_name|default:"Student" }}</h2>
+  <div class="score">{{ submission.score|floatformat:"-1" }} / {{ submission.total|floatformat:"-1" }}
+    <span class="muted">({{ submission.percentage }}%)</span></div>
+  <p class="muted">
+    Marked on {{ submission.created_at|date:"j F Y, H:i" }}
+    {% if submission.exam %} · Guide: {{ submission.exam.title }}{% endif %}
+  </p>
+  {% if submission.subject and submission.subject_confident %}
+    <span class="badge">Subject: {{ submission.subject }}</span>
+  {% endif %}
+
+  {% if not submission.subject_confident %}
+  <div class="warn no-print">
+    <strong>The AI is not fully sure of the subject.</strong>
+    {% if submission.subject %}Its best guess is <strong>{{ submission.subject }}</strong>.{% endif %}
+    Please confirm or correct it:
+    <form method="post" action="{% url 'set_subject' submission.pk %}" style="margin-top:10px;">
+      {% csrf_token %}
+      <input type="text" name="subject" list="subjects" value="{{ submission.subject }}" placeholder="e.g. Biology" required>
+      <datalist id="subjects">
+        <option value="Mathematics"><option value="English"><option value="Science">
+        <option value="Biology"><option value="Chemistry"><option value="Physics">
+        <option value="Social Studies"><option value="Geography"><option value="History">
+        <option value="Religious Education">
+      </datalist>
+      <p><button class="btn btn-sm" type="submit">Confirm subject</button></p>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Marked paper</h3>
+  {% if submission.marked_paper %}
+    <img class="paper" src="{{ submission.marked_paper.url }}" alt="Marked paper">
+  {% else %}
+    <img class="paper" src="{{ submission.paper.url }}" alt="Uploaded paper">
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Question by question</h3>
+  <table>
+    <tr><th></th><th>#</th><th>Question and answer</th><th>Marks</th></tr>
+    {% for a in submission.answers.all %}
+    <tr>
+      <td>{% if a.is_correct %}<span class="tick">✓</span>{% else %}<span class="cross">✗</span>{% endif %}</td>
+      <td>{{ a.question_number }}</td>
+      <td>
+        <strong>{{ a.question_text }}</strong><br>
+        {{ a.student_answer }}<br>
+        <span class="muted">{{ a.feedback }}</span>
+      </td>
+      <td>{{ a.marks_awarded|floatformat:"-1" }}/{{ a.marks_available|floatformat:"-1" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="actions no-print">
+  <button class="btn" type="button" onclick="window.print()">Print result</button>
+  <a class="btn btn-outline" href="{% url 'upload' %}">Mark another paper</a>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>{% if exam %}Edit exam{% else %}New exam{% endif %}</h1>
+
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <p>
+      <label for="id_title"><strong>{{ form.title.label }}</strong></label><br>
+      {{ form.title }}
+      {% if form.title.errors %}<br><span class="error">{{ form.title.errors }}</span>{% endif %}
+    </p>
+    <p>
+      <label for="id_marking_guide"><strong>{{ form.marking_guide.label }}</strong></label><br>
+      {{ form.marking_guide }}
+      <br><span class="muted">The AI uses this to mark. Leave it empty and the AI works out the answers itself.</span>
+    </p>
+    <div class="actions">
+      <button class="btn" type="submit">Save exam</button>
+      <a class="btn btn-outline" href="{% url 'exams' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
